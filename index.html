@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaFlow | Cloud Automation & Developer Telemetry Platform</title>
+  <meta name="description" content="NexaFlow helps engineering teams automate deployments, monitor real-time API latency, and scale cloud infrastructure with zero downtime." />
+  <meta property="og:title" content="NexaFlow | Cloud Automation & Developer Telemetry Platform" />
+  <meta property="og:description" content="Sub-second observability, automated release pipelines, interactive usage estimator, and transparent plans for modern tech teams." />
+  <meta property="og:type" content="website" />
+
+  <!-- SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1120'/%3E%3Cpath d='M8 22V10L16 18L24 10V22' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='24' cy='22' r='2.5' fill='%23F59E0B'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: Instrument Serif, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            atelier: {
+              paper: '#F6F5F0',
+              surface: '#FFFFFF',
+              ink: '#0F172A',
+              muted: '#475569',
+              teal: '#0D9488',
+              amber: '#D97706',
+              dark: '#0B1120'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-atelier-paper text-atelier-ink font-sans antialiased selection:bg-atelier-teal selection:text-white overflow-x-hidden">
+
+  <!-- Top Navbar -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-atelier-paper/90 backdrop-blur-md border-b border-slate-900/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Custom Brand Logo: NexaFlow -->
+      <a href="#" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-atelier-dark flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-300">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="24" height="24" rx="6" stroke="#2DD4BF" stroke-width="1.5" stroke-opacity="0.5"/>
+            <path d="M9.5 21.5V10.5L16 17.5L22.5 10.5V21.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="22.5" cy="21.5" r="2.3" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-lg font-extrabold tracking-tight text-atelier-ink leading-none">
+            Nexa<span class="text-atelier-teal">Flow</span>
+          </span>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500 mt-1">Cloud OS v4.2</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#features" class="hover:text-atelier-ink transition-colors">Platform</a>
+        <a href="#workflow" class="hover:text-atelier-ink transition-colors">Architecture</a>
+        <a href="#pricing" class="hover:text-atelier-ink transition-colors">Pricing</a>
+        <a href="#faq" class="hover:text-atelier-ink transition-colors">Docs FAQ</a>
+      </nav>
+
+      <!-- Desktop Actions + Currency Switcher -->
+      <div class="hidden md:flex items-center gap-2.5">
+        <label for="currency-select" class="sr-only">Currency</label>
+        <select id="currency-select" aria-label="Currency Selector" class="px-3 py-2 rounded-full bg-white text-slate-700 text-xs font-mono font-semibold border border-slate-900/15 focus:outline-none focus:border-atelier-teal cursor-pointer">
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="BDT">BDT (৳)</option>
+        </select>
+        <button onclick="openDemoModal('Developer Sandbox')" class="px-4 py-2 rounded-full text-sm font-semibold text-slate-700 hover:text-atelier-ink border border-slate-900/15 hover:border-slate-900/30 transition-colors">
+          Live Demo
+        </button>
+        <button onclick="openDemoModal('Pro Cloud Trial')" class="px-5 py-2.5 rounded-full text-sm font-bold bg-atelier-dark hover:bg-atelier-teal text-white transition-colors">
+          Start Free Trial
+        </button>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-btn" aria-label="Toggle navigation" class="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-200/70">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-900/10 px-6 py-4 space-y-3">
+      <a href="#features" class="block py-2 text-sm font-medium text-slate-700 hover:text-atelier-teal">Platform</a>
+      <a href="#workflow" class="block py-2 text-sm font-medium text-slate-700 hover:text-atelier-teal">Architecture</a>
+      <a href="#pricing" class="block py-2 text-sm font-medium text-slate-700 hover:text-atelier-teal">Pricing</a>
+      <a href="#faq" class="block py-2 text-sm font-medium text-slate-700 hover:text-atelier-teal">Docs FAQ</a>
+      <div class="pt-2 flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-500">Currency:</span>
+        <select id="currency-select-mobile" aria-label="Mobile Currency Selector" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-mono font-semibold text-slate-700 border border-slate-200">
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="BDT">BDT (৳)</option>
+        </select>
+      </div>
+      <button onclick="openDemoModal('Pro Cloud Trial')" class="w-full mt-2 py-2.5 rounded-full bg-atelier-dark text-white font-bold text-sm">
+        Start Free Trial
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden dot-matrix">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Editorial Copy -->
+        <div class="lg:col-span-6 reveal">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/10 border border-teal-700/20 text-xs font-mono text-teal-800 mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+            99.99% GLOBAL EDGE UPTIME
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-atelier-ink tracking-tight leading-[1.08] mb-6">
+            Ship Faster With <span class="font-serif italic font-normal text-atelier-teal">Zero-Lag</span> Cloud Telemetry.
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-xl">
+            NexaFlow unifies edge deployments, real-time API tracing, and automated rollback guards into one clean developer workspace.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 mb-10">
+            <button onclick="openDemoModal('Pro Cloud Trial')" class="px-6 py-3.5 rounded-full bg-atelier-dark hover:bg-atelier-teal text-white font-bold text-sm transition-colors shadow-sm">
+              Deploy in 60 Seconds
+            </button>
+            <a href="#workflow" class="px-6 py-3.5 rounded-full bg-white hover:bg-slate-50 text-atelier-ink font-semibold text-sm border border-slate-900/15 transition-colors">
+              Explore Architecture
+            </a>
+          </div>
+
+          <div class="grid grid-cols-3 gap-6 pt-6 border-t border-slate-900/10 max-w-md">
+            <div>
+              <p class="font-mono text-2xl font-bold text-atelier-ink">14ms</p>
+              <p class="text-xs text-slate-500 mt-0.5">Median Edge Latency</p>
+            </div>
+            <div>
+              <p class="font-mono text-2xl font-bold text-atelier-teal">2.4B+</p>
+              <p class="text-xs text-slate-500 mt-0.5">Daily Trace Events</p>
+            </div>
+            <div>
+              <p class="font-mono text-2xl font-bold text-atelier-amber">SOC2</p>
+              <p class="text-xs text-slate-500 mt-0.5">Type II Certified</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right High-Contrast Terminal Console Card -->
+        <div class="lg:col-span-6 reveal">
+          <div class="rounded-3xl bg-atelier-dark text-slate-200 border border-slate-800 shadow-xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+              </div>
+              <span class="font-mono text-xs text-slate-400">nexaflow-cli — production</span>
+              <button id="copy-cli-btn" class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-teal-300 transition-colors">
+                Copy CLI
+              </button>
+            </div>
+
+            <div class="p-6 font-mono text-xs sm:text-sm space-y-4">
+              <div class="p-3.5 rounded-xl bg-black/40 border border-slate-800 flex items-center justify-between gap-2">
+                <code id="cli-command" class="text-emerald-300 overflow-x-auto">npx nexaflow@latest deploy --prod --edge-cache</code>
+              </div>
+
+              <div class="space-y-2 text-slate-300 text-xs">
+                <p><span class="text-teal-400">✓</span> Building bundle & verifying edge routes...</p>
+                <p><span class="text-teal-400">✓</span> Health checks passed across 38 global PoPs</p>
+                <p><span class="text-emerald-400">✓</span> Live at <span class="text-white underline">https://api.nexaflow.dev</span> (deployed in 1.8s)</p>
+              </div>
+
+              <div class="pt-3 border-t border-slate-800">
+                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                  <span>Throughput (req/sec)</span>
+                  <span id="live-rps" class="text-teal-300 font-semibold">48,920 req/s</span>
+                </div>
+                <div class="grid grid-cols-12 gap-1.5 items-end h-16">
+                  <div class="h-7 rounded-t bg-teal-500/35"></div>
+                  <div class="h-10 rounded-t bg-teal-500/45"></div>
+                  <div class="h-9 rounded-t bg-teal-500/45"></div>
+                  <div class="h-12 rounded-t bg-teal-400/60"></div>
+                  <div class="h-11 rounded-t bg-teal-400/60"></div>
+                  <div class="h-14 rounded-t bg-teal-400/75"></div>
+                  <div class="h-12 rounded-t bg-teal-400/70"></div>
+                  <div class="h-16 rounded-t bg-teal-300"></div>
+                  <div class="h-13 rounded-t bg-teal-400/75"></div>
+                  <div class="h-15 rounded-t bg-amber-400/85"></div>
+                  <div class="h-14 rounded-t bg-teal-400/75"></div>
+                  <div class="h-16 rounded-t bg-emerald-400"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bento Feature Grid -->
+  <section id="features" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mb-12 reveal">
+      <span class="font-mono text-xs uppercase tracking-widest text-atelier-teal font-semibold">Core Capabilities</span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-atelier-ink mt-2">Built for <span class="font-serif italic font-normal text-atelier-teal">High-Velocity</span> Engineering</h2>
+      <p class="text-slate-600 text-sm sm:text-base mt-3">Everything your team needs to monitor endpoints, catch regressions early, and scale cleanly.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="md:col-span-2 p-8 rounded-3xl bg-white border border-slate-900/10 shadow-sm hover:border-teal-600/40 transition-colors reveal">
+        <span class="inline-block px-3 py-1 rounded-full bg-teal-50 text-teal-800 font-mono text-xs font-semibold mb-4">DISTRIBUTED TRACING</span>
+        <h3 class="text-xl font-bold text-atelier-ink mb-2">Pinpoint Slow Queries Before Users Notice</h3>
+        <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
+          Inspect full request waterfalls across microservices, database calls, and third-party APIs with automatic anomaly alerts and instant stack context.
+        </p>
+      </div>
+
+      <div class="p-8 rounded-3xl bg-white border border-slate-900/10 shadow-sm hover:border-amber-600/40 transition-colors reveal">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-50 text-amber-800 font-mono text-xs font-semibold mb-4">INSTANT ROLLBACK</span>
+        <h3 class="text-xl font-bold text-atelier-ink mb-2">One-Click Safe Reverts</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          If error rates spike after a release, revert traffic to the previous healthy snapshot in under two seconds.
+        </p>
+      </div>
+
+      <div class="p-8 rounded-3xl bg-white border border-slate-900/10 shadow-sm hover:border-teal-600/40 transition-colors reveal">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-mono text-xs font-semibold mb-4">EDGE SECURITY</span>
+        <h3 class="text-xl font-bold text-atelier-ink mb-2">Automated Rate & Bot Shield</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Protect public APIs with smart burst throttling, JWT verification checks, and real-time IP reputation rules.
+        </p>
+      </div>
+
+      <div class="md:col-span-2 p-8 rounded-3xl bg-white border border-slate-900/10 shadow-sm hover:border-teal-600/40 transition-colors reveal">
+        <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-800 font-mono text-xs font-semibold mb-4">TEAM WORKFLOW</span>
+        <h3 class="text-xl font-bold text-atelier-ink mb-2">Git Pull-Request Previews & Slack/Webhook Alerts</h3>
+        <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
+          Every branch gets an isolated preview URL automatically, paired with structured incident notifications in your existing developer channels.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Architecture Tabs -->
+  <section id="workflow" class="py-20 bg-white/70 border-y border-slate-900/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-atelier-amber font-semibold">System Pipeline</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-atelier-ink mt-2">How NexaFlow Operates</h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2" id="arch-tabs">
+          <button data-tab="ingest" class="arch-tab px-4 py-2 rounded-full text-xs font-mono font-semibold bg-atelier-dark text-white">01. Ingest</button>
+          <button data-tab="analyze" class="arch-tab px-4 py-2 rounded-full text-xs font-mono font-semibold bg-white text-slate-700 border border-slate-900/15 hover:bg-slate-100">02. Analyze</button>
+          <button data-tab="scale" class="arch-tab px-4 py-2 rounded-full text-xs font-mono font-semibold bg-white text-slate-700 border border-slate-900/15 hover:bg-slate-100">03. Scale</button>
+        </div>
+      </div>
+
+      <div id="arch-panel" class="p-8 rounded-3xl bg-white border border-slate-900/10 shadow-sm grid grid-cols-1 lg:grid-cols-2 gap-8 items-center reveal">
+        <div>
+          <span id="arch-badge" class="font-mono text-xs text-atelier-teal font-semibold uppercase tracking-wider">Step 01 • Edge Ingestion</span>
+          <h3 id="arch-heading" class="text-2xl font-bold text-atelier-ink mt-2 mb-3">Lightweight SDK With Zero Main-Thread Block</h3>
+          <p id="arch-desc" class="text-sm text-slate-600 leading-relaxed mb-5">
+            Events are batched asynchronously and compressed at the nearest edge node so your frontend and API responses stay fast.
+          </p>
+          <ul id="arch-points" class="space-y-2 text-sm text-slate-700">
+            <li class="flex items-center gap-2"><span class="text-atelier-teal font-bold">▸</span> OpenTelemetry & REST/Webhook compatible</li>
+            <li class="flex items-center gap-2"><span class="text-atelier-teal font-bold">▸</span> Automatic PII redaction before storage</li>
+          </ul>
+        </div>
+        <div class="p-5 rounded-2xl bg-atelier-dark border border-slate-800 font-mono text-xs text-slate-200 overflow-x-auto">
+          <pre id="arch-code">import { initNexaFlow } from '@nexaflow/sdk';
+
+initNexaFlow({
+  projectId: 'proj_live_9842a',
+  region: 'auto-edge',
+  traceSampling: 1.0
+});</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing with Monthly / Yearly Toggle + Interactive Volume Estimator -->
+  <section id="pricing" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+      <span class="font-mono text-xs uppercase tracking-widest text-atelier-teal font-semibold">Transparent Plans</span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-atelier-ink mt-2">Predictable Pricing for Growing Teams</h2>
+
+      <div class="inline-flex items-center gap-2 mt-6 p-1.5 rounded-full bg-white border border-slate-900/10 shadow-sm">
+        <button id="billing-monthly" class="px-4 py-2 rounded-full text-xs font-bold bg-atelier-dark text-white transition-colors">Monthly</button>
+        <button id="billing-yearly" class="px-4 py-2 rounded-full text-xs font-bold text-slate-600 hover:text-atelier-ink transition-colors">
+          Yearly <span class="text-atelier-teal font-mono ml-1">-20%</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Starter -->
+      <div class="p-8 rounded-3xl bg-white border border-slate-900/10 shadow-sm flex flex-col justify-between reveal">
+        <div>
+          <h3 class="text-lg font-bold text-atelier-ink">Starter</h3>
+          <p class="text-xs text-slate-500 mt-1">For side projects & early launches</p>
+          <div class="my-6">
+            <span class="plan-price text-4xl font-extrabold text-atelier-ink" data-usd-monthly="0" data-usd-yearly="0">$0</span>
+            <span class="text-xs text-slate-500">/month</span>
+          </div>
+          <ul class="space-y-2.5 text-sm text-slate-600 mb-8">
+            <li>• Up to 100k monthly events</li>
+            <li>• 7-day log retention</li>
+            <li>• 3 preview environments</li>
+          </ul>
+        </div>
+        <button onclick="openDemoModal('Starter Plan ($0)')" class="w-full py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-atelier-ink font-semibold text-sm transition-colors">
+          Get Started Free
+        </button>
+      </div>
+
+      <!-- Pro -->
+      <div class="p-8 rounded-3xl bg-white border-2 border-atelier-teal flex flex-col justify-between shadow-lg reveal">
+        <div>
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-atelier-ink">Growth Pro</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 font-mono text-[11px] font-semibold">POPULAR</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">For production SaaS & engineering squads</p>
+          <div class="my-6">
+            <span class="plan-price text-4xl font-extrabold text-atelier-ink" data-usd-monthly="49" data-usd-yearly="39">$49</span>
+            <span class="text-xs text-slate-500">/month</span>
+          </div>
+          <ul class="space-y-2.5 text-sm text-slate-700 mb-8">
+            <li>• Up to 5M monthly events</li>
+            <li>• 30-day trace & log history</li>
+            <li>• Instant rollbacks & Slack alerts</li>
+            <li>• Unlimited team seats</li>
+          </ul>
+        </div>
+        <button onclick="openDemoModal('Growth Pro Plan')" class="w-full py-3 rounded-full bg-atelier-dark hover:bg-atelier-teal text-white font-bold text-sm transition-colors">
+          Start 14-Day Pro Trial
+        </button>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="p-8 rounded-3xl bg-white border border-slate-900/10 shadow-sm flex flex-col justify-between reveal">
+        <div>
+          <h3 class="text-lg font-bold text-atelier-ink">Scale Enterprise</h3>
+          <p class="text-xs text-slate-500 mt-1">For high-volume & compliance-critical apps</p>
+          <div class="my-6">
+            <span class="plan-price text-4xl font-extrabold text-atelier-ink" data-usd-monthly="199" data-usd-yearly="159">$199</span>
+            <span class="text-xs text-slate-500">/month</span>
+          </div>
+          <ul class="space-y-2.5 text-sm text-slate-600 mb-8">
+            <li>• Custom high-throughput quotas</li>
+            <li>• 90-day audit & trace archive</li>
+            <li>• SAML SSO & dedicated SLA</li>
+          </ul>
+        </div>
+        <button onclick="openDemoModal('Scale Enterprise Plan')" class="w-full py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-atelier-ink font-semibold text-sm transition-colors">
+          Contact Sales
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Event Volume & Cost Estimator -->
+    <div class="mt-12 p-7 sm:p-8 rounded-3xl bg-white border border-slate-900/10 shadow-sm reveal">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex-1">
+          <span class="font-mono text-xs uppercase tracking-wider text-atelier-teal font-semibold">Interactive Calculator</span>
+          <h3 class="text-xl font-bold text-atelier-ink mt-1">Estimate Monthly Event Volume</h3>
+          <div class="mt-4 flex items-center gap-4">
+            <input id="events-slider" type="range" min="1" max="50" value="5" class="w-full accent-teal-700 cursor-pointer" />
+            <span id="events-label" class="font-mono text-sm font-bold text-atelier-ink whitespace-nowrap">5M events/mo</span>
+          </div>
+        </div>
+        <div class="p-5 rounded-2xl bg-atelier-paper border border-slate-900/10 min-w-[240px]">
+          <span class="text-xs text-slate-500 block">Recommended Tier</span>
+          <p id="recommended-tier" class="text-lg font-extrabold text-atelier-ink mt-0.5">Growth Pro</p>
+          <p id="estimated-cost" class="font-mono text-sm text-atelier-teal font-semibold mt-1">~$49 / month</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-10 reveal">
+      <span class="font-mono text-xs uppercase tracking-widest text-atelier-teal font-semibold">Quick Answers</span>
+      <h2 class="text-3xl font-extrabold text-atelier-ink mt-2">Frequently Asked Questions</h2>
+    </div>
+
+    <div class="space-y-3 reveal">
+      <div class="faq-item rounded-2xl bg-white border border-slate-900/10 overflow-hidden">
+        <button class="faq-btn w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-atelier-ink text-sm">
+          <span>Can I connect existing GitHub or Node/React apps?</span>
+          <span class="faq-icon font-mono text-atelier-teal text-lg">+</span>
+        </button>
+        <div class="faq-content hidden px-6 pb-4 text-sm text-slate-600 leading-relaxed">
+          Yes. NexaFlow integrates cleanly with Git repositories, Node.js/Express backends, React/Next.js frontends, and standard webhooks in under five minutes.
+        </div>
+      </div>
+
+      <div class="faq-item rounded-2xl bg-white border border-slate-900/10 overflow-hidden">
+        <button class="faq-btn w-full px-6 py-4 text-left flex items-center justify-between font-semibold text-atelier-ink text-sm">
+          <span>Does telemetry monitoring slow down my production API?</span>
+          <span class="faq-icon font-mono text-atelier-teal text-lg">+</span>
+        </button>
+        <div class="faq-content hidden px-6 pb-4 text-sm text-slate-600 leading-relaxed">
+          No. Payloads are queued non-blockingly and flushed asynchronously, keeping request overhead negligible.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer (Matching Custom SVG Logo) -->
+  <footer class="bg-atelier-dark text-slate-300 border-t border-slate-800 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9.5 21.5V10.5L16 17.5L22.5 10.5V21.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="22.5" cy="21.5" r="2.5" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <span class="font-bold text-white text-sm">Nexa<span class="text-teal-400">Flow</span></span>
+        <span>•</span>
+        <span>Cloud Telemetry & Deployment Platform</span>
+      </div>
+      <p>© 2026 NexaFlow Systems. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Demo / Trial Modal -->
+  <div id="demo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white text-atelier-ink border border-slate-900/10 rounded-3xl max-w-md w-full p-7 shadow-2xl relative animate-modal-in">
+      <button onclick="closeDemoModal()" aria-label="Close modal" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">✕</button>
+      <span class="font-mono text-xs text-atelier-teal font-semibold uppercase tracking-wider">Instant Workspace</span>
+      <h3 class="text-2xl font-bold text-atelier-ink mt-1 mb-4">Launch NexaFlow</h3>
+
+      <form id="demo-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Selected Option</label>
+          <input id="modal-option-input" type="text" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 text-atelier-ink font-mono text-xs border border-slate-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Work Email</label>
+          <input type="email" required placeholder="name@company.dev" class="w-full px-3.5 py-2.5 rounded-xl bg-white text-atelier-ink text-sm border border-slate-300 focus:outline-none focus:border-atelier-teal" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-full bg-atelier-dark hover:bg-atelier-teal text-white font-bold text-sm transition-colors">
+          Create Workspace
+        </button>
+      </form>
+
+      <div id="demo-success" class="hidden text-center py-6">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3 text-xl font-bold">✓</div>
+        <h4 class="text-atelier-ink font-bold text-lg">Workspace Provisioned!</h4>
+        <p class="text-xs text-slate-600 mt-1">Check your inbox for your CLI token and sandbox dashboard link.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
